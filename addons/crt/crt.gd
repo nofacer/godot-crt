@@ -5,6 +5,17 @@ extends CanvasLayer
 
 # Material and update control
 var material: ShaderMaterial
+
+#  Mouse filter options
+@export var mouse_filter: Control.MouseFilter = Control.MouseFilter.MOUSE_FILTER_STOP:
+	set(value):
+		mouse_filter = value
+		if is_instance_valid(_color_rect):
+			_color_rect.mouse_filter = value
+
+# Internal reference for color rect
+var _color_rect: ColorRect
+
 @export var update_in_editor: bool = true:
 	set(value):
 		update_in_editor = value
@@ -91,12 +102,14 @@ var material: ShaderMaterial
 	set(value):
 		pixel_strength = value
 		_set_shader_param("pixel_strength", value)
+		
 
 
 func _ready() -> void:
-	var color_rect = ColorRect.new()
-	color_rect.color = Color.WHITE
-	color_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_color_rect = ColorRect.new()
+	_color_rect.color = Color.WHITE
+	_color_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_color_rect.mouse_filter = mouse_filter
 
 	material = ShaderMaterial.new()
 	material.shader = load("res://addons/crt/crt.gdshader")
@@ -117,8 +130,8 @@ func _ready() -> void:
 	_set_shader_param("roll_speed", roll_speed)
 	_set_shader_param("pixel_strength", pixel_strength)
 
-	color_rect.material = material
-	add_child(color_rect)
+	_color_rect.material = material
+	add_child(_color_rect)
 	if _should_update():
 		visible = true
 	else:
